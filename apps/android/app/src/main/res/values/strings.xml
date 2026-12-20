@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Leitor PDF</string>
+    <string name="not_paired">Este aparelho ainda não está pareado. No site, abra o menu da conta → App Android → Parear novo aparelho.</string>
+    <string name="paired_with">Pareado com %1$s. Os PDFs abertos com este app vão para a pasta “Recebidos”.</string>
+    <string name="server_label">Endereço do servidor</string>
+    <string name="server_hint">https://servidor.seu-tailnet.ts.net</string>
+    <string name="token_label">Código do aparelho</string>
+    <string name="token_hint">lpd_…</string>
+    <string name="pair">Parear</string>
+    <string name="open_library">Abrir a biblioteca</string>
+    <string name="unpair">Desparear este aparelho</string>
+    <string name="fill_both">Preencha o endereço e o código.</string>
+    <string name="checking">Conferindo…</string>
+    <string name="token_invalid">Código inválido ou revogado. Gere um novo no site.</string>
+    <string name="server_unreachable">Não foi possível falar com o servidor (%1$s). Confira o endereço e se o Tailscale está ligado.</string>
+    <string name="how_to_default">Para abrir PDFs sempre por aqui: toque num PDF, escolha “Leitor PDF” e depois “Sempre”. Se o Android não perguntar, vá em Configurações → Apps → app que abre PDFs hoje → Abrir por padrão → Limpar padrões. No Chrome, deixe os PDFs serem baixados (em vez de abertos) para que o Android ofereça este app.</string>
+    <string name="receiving">Enviando o PDF…</string>
+    <string name="read_failed">Não foi possível ler o PDF.</string>
+    <string name="send_failed">O PDF não foi enviado.</string>
+    <string name="queued_offline">Sem conexão com o servidor. O PDF será enviado sozinho quando a conexão voltar.</string>
+    <string name="revoked">Este aparelho foi revogado no servidor. Pareie de novo; o PDF fica guardado até lá.</string>
+    <string name="sent_tap_to_open">Guardado na biblioteca. Toque para abrir.</string>
+    <string name="channel_uploads">Envios de PDF</string>
+</resources>

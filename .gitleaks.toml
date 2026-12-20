@@ -1,0 +1,10 @@
+# Configuração do gitleaks (checagem de segredos no CI).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores de teste e exemplos"
+paths = [
+  '''apps/server/test/''',
+  '''e2e/''',
+]

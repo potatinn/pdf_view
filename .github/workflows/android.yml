@@ -1,0 +1,48 @@
+name: App Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      # Com os segredos ANDROID_KEYSTORE_BASE64 e ANDROID_KEYSTORE_PASSWORD, gera a versão
+      # assinada (que atualiza por cima da anterior); sem eles, a versão de depuração.
+      - name: Build
+        working-directory: apps/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p saida
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/leitor.jks"
+            SIGNING_KEYSTORE="$RUNNER_TEMP/leitor.jks" SIGNING_PASSWORD="$KEYSTORE_PASSWORD" gradle --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk saida/leitor-pdf.apk
+          else
+            gradle --no-daemon assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk saida/leitor-pdf.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leitor-pdf-apk
+          path: apps/android/saida/leitor-pdf.apk
+          retention-days: 30

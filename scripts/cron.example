@@ -1,0 +1,8 @@
+# Exemplo de agendamento: rode "sudo crontab -e" e cole as linhas abaixo.
+# Ajuste /opt/leitor-pdf para a pasta do projeto e o destino das cópias.
+
+# Cópia de segurança todo dia às 03:30, mantendo as últimas 14.
+30 3 * * * cd /opt/leitor-pdf && KEEP=14 bash scripts/backup.sh /srv/backups/leitor-pdf >> "$HOME/leitor-pdf-backup.log" 2>&1
+
+# Opcional: atualização semanal, domingo às 04:00 (faz uma cópia antes).
+# 0 4 * * 0 cd /opt/leitor-pdf && bash scripts/update.sh >> "$HOME/leitor-pdf-update.log" 2>&1
