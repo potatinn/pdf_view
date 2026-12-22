@@ -81,3 +81,70 @@ jobs:
           done
           docker logs leitor
           exit 1
+
+  scripts:
+    name: Backup, restauração e atualização
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Clone à parte, para o update.sh ter de onde puxar código novo.
+      - name: Instala como no README
+        run: |
+          git switch -C teste
+          git clone -b teste "$PWD" "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          docker compose up -d --build
+          cat > "$RUNNER_TEMP/funcoes.sh" <<'EOF'
+          cd "$RUNNER_TEMP/app"
+          espera() { for _ in $(seq 1 30); do curl -fsS "$URL/api/health" && return 0; sleep 2; done; docker compose logs leitor; return 1; }
+          api() { curl -fsS -b "$RUNNER_TEMP/cookies" -c "$RUNNER_TEMP/cookies" "$@"; }
+          envia() { api -H 'Content-Type: application/pdf' --data-binary "@$1" "$URL/api/documents?name=$2" | jq -er .document.id; }
+          EOF
+      - name: Cria o usuário e envia um PDF
+        run: |
+          . "$RUNNER_TEMP/funcoes.sh"; espera
+          codigo="$(docker compose logs --no-log-prefix leitor | grep -oP 'Código de criação: \K[0-9]{8}')"
+          senha="$(openssl rand -hex 12)"
+          jq -n --arg c "$codigo" --arg p "$senha" '{code:$c, username:"teste", password:$p}' |
+            api -H 'Content-Type: application/json' -d @- "$URL/api/auth/setup" > /dev/null
+          printf '%%PDF-1.4\num\n%%%%EOF\n' > "$RUNNER_TEMP/um.pdf"
+          printf '%%PDF-1.4\ndois\n%%%%EOF\n' > "$RUNNER_TEMP/dois.pdf"
+          envia "$RUNNER_TEMP/um.pdf" um > "$RUNNER_TEMP/id-um"
+      - name: Backup, mudança nos dados e restauração
+        run: |
+          . "$RUNNER_TEMP/funcoes.sh"
+          um="$(cat "$RUNNER_TEMP/id-um")"
+          scripts/backup.sh
+          copia="$(ls -1d backups/leitor-* | tail -n 1)"
+          api -X DELETE "$URL/api/documents/$um" > /dev/null
+          dois="$(envia "$RUNNER_TEMP/dois.pdf" dois)"
+          echo SIM | scripts/restore.sh "$copia"
+          espera
+          api "$URL/api/documents/$um/file" | cmp - "$RUNNER_TEMP/um.pdf"
+          test "$(api -o /dev/null -w '%{http_code}' "$URL/api/documents/$dois" || true)" = 404
+      - name: Cópia corrompida é recusada sem perder dados
+        run: |
+          . "$RUNNER_TEMP/funcoes.sh"
+          copia="$(ls -1d backups/leitor-* | tail -n 1)"
+          cp -r "$copia" "$RUNNER_TEMP/ruim"
+          find "$RUNNER_TEMP/ruim/files" -type f -exec sh -c 'echo x >> "$1"' _ {} \;
+          if echo SIM | scripts/restore.sh "$RUNNER_TEMP/ruim"; then echo 'Aceitou uma cópia corrompida'; exit 1; fi
+          espera
+          api "$URL/api/documents/$(cat "$RUNNER_TEMP/id-um")/file" | cmp - "$RUNNER_TEMP/um.pdf"
+      - name: Atualização
+        run: |
+          . "$RUNNER_TEMP/funcoes.sh"
+          git -C "$GITHUB_WORKSPACE" -c user.name=teste -c user.email=teste@localhost commit -q --allow-empty -m 'Versão nova'
+          antes="$(ls -1d backups/leitor-* | wc -l)"
+          scripts/update.sh
+          test "$(git rev-parse HEAD)" = "$(git -C "$GITHUB_WORKSPACE" rev-parse HEAD)"
+          test "$(ls -1d backups/leitor-* | wc -l)" -eq $((antes + 1))
+          api "$URL/api/documents/$(cat "$RUNNER_TEMP/id-um")/file" | cmp - "$RUNNER_TEMP/um.pdf"
