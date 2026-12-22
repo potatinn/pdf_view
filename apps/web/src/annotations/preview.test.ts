@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cellText, decodeText, parseCsv, previewKind } from './preview.ts';
+import { cellText, decodeText, parseCsv, previewKind, sniffMime } from './preview.ts';
 
 describe('previewKind', () => {
   test.each([
@@ -48,4 +48,14 @@ test('cellText: datas, números e lógicos', () => {
   expect(cellText(1234.5)).toBe('1234,5');
   expect(cellText(false)).toBe('FALSO');
   expect(cellText(null)).toBe('');
+});
+
+test('sniffMime: reconhece pelo conteúdo', () => {
+  const bytes = (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0));
+  expect(sniffMime(bytes('%PDF-1.7'))).toBe('application/pdf');
+  expect(sniffMime(bytes('\x89PNG\r\n\x1a\n'))).toBe('image/png');
+  expect(sniffMime(bytes('\xff\xd8\xff\xe0'))).toBe('image/jpeg');
+  expect(sniffMime(bytes('PK\x03\x04....word/document.xml'))).toMatch(/wordprocessingml/);
+  expect(sniffMime(bytes('PK\x03\x04....foto.txt'))).toBeNull();
+  expect(sniffMime(bytes(''))).toBeNull();
 });

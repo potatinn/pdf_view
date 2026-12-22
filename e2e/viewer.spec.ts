@@ -89,6 +89,11 @@ test('PDF: mostra as páginas', async ({ signedIn: page }, info) => {
   await page.screenshot({ path: info.outputPath('tela.png') });
 });
 
+test('PDF sem extensão nem tipo é reconhecido pelo conteúdo', async ({ signedIn: page }) => {
+  const viewer = await view(page, 'DOC-20260101-WA0001', await makePdf(2));
+  await expect(viewer.locator('canvas')).toHaveCount(2);
+});
+
 test('Word: mostra o texto e não executa código', async ({ signedIn: page }, info) => {
   const viewer = await view(page, 'Contrato.docx', await makeDocx());
   const frame = viewer.frameLocator('iframe');

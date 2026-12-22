@@ -52,6 +52,25 @@ export function previewKind(name: string, mime: string): PreviewKind | null {
 
 export const imageType = (name: string, mime: string) => IMAGES[extensionOf(name)] ?? mime;
 
+/**
+ * Reconhece pelo começo do arquivo os tipos mais comuns, para anexos sem extensão
+ * nem tipo (como os documentos recebidos pelo WhatsApp).
+ */
+export function sniffMime(bytes: Uint8Array): string | null {
+  const start = new TextDecoder('latin1').decode(bytes);
+  if (start.slice(0, 1024).includes('%PDF-')) return 'application/pdf';
+  if (start.startsWith('\u2030PNG\r\n')) return 'image/png';
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg';
+  if (start.startsWith('GIF8')) return 'image/gif';
+  if (start.startsWith('RIFF') && start.slice(8, 12) === 'WEBP') return 'image/webp';
+  if (start.startsWith('PK\u0003\u0004')) {
+    // Arquivos do Office são ZIPs com pastas conhecidas.
+    if (start.includes('word/')) return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (start.includes('xl/')) return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  }
+  return null;
+}
+
 /** UTF-8 ou, se não for válido, Windows-1252, comum em arquivos antigos e planilhas exportadas. */
 export function decodeText(bytes: Uint8Array): string {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);

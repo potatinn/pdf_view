@@ -17,7 +17,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { AttachmentPanel } from './annotations/AttachmentPanel.tsx';
 import { clientToPdf, InputController } from './annotations/input.ts';
 import { AnnotationLayers, type PageGeometry } from './annotations/Layer.tsx';
-import { newId, type AttachmentAnnotation, type FontName, type TextAnnotation } from './annotations/model.ts';
+import { newId, type AttachmentAnnotation, type AttachmentData, type FontName, type TextAnnotation } from './annotations/model.ts';
 import { updateSettings, useSettings, type Tool } from './annotations/settings.ts';
 import { AnnotationStore } from './annotations/store.ts';
 import { Sync, type SaveStatus } from './annotations/sync.ts';
@@ -51,7 +51,7 @@ export default function Reader({ id }: { id: string }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const attachPoint = useRef<{ page: number; x: number; y: number } | null>(null);
   const [panel, setPanel] = useState<{ annotation: AttachmentAnnotation; anchor: DOMRect } | null>(null);
-  const [viewing, setViewing] = useState<AttachmentAnnotation | null>(null);
+  const [viewing, setViewing] = useState<AttachmentData | null>(null);
   const uploads = useUploads();
 
   const back = () => goBack(doc?.folderId ? `/pasta/${doc.folderId}` : '/');
@@ -446,8 +446,8 @@ export default function Reader({ id }: { id: string }) {
           annotation={panel.annotation}
           anchor={panel.anchor}
           onClose={() => setPanel(null)}
-          onView={() => {
-            setViewing(panel.annotation);
+          onView={(data) => {
+            setViewing(data);
             setPanel(null);
           }}
           onDelete={() => {
@@ -459,7 +459,7 @@ export default function Reader({ id }: { id: string }) {
       )}
       {viewing && (
         <Suspense>
-          <AttachmentViewer data={viewing.data} onClose={() => setViewing(null)} />
+          <AttachmentViewer data={viewing} onClose={() => setViewing(null)} />
         </Suspense>
       )}
     </div>

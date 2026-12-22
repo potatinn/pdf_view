@@ -1,7 +1,7 @@
 import { Download, Eye, Paperclip, Trash2, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { AttachmentAnnotation } from './model.ts';
-import { previewKind } from './preview.ts';
+import type { AttachmentAnnotation, AttachmentData } from './model.ts';
+import { previewKind, sniffMime } from './preview.ts';
 import { localFile, useUploads } from './uploads.ts';
 
 export function formatBytes(bytes: number): string {
@@ -13,7 +13,7 @@ export function formatBytes(bytes: number): string {
 interface Props {
   annotation: AttachmentAnnotation;
   anchor: DOMRect;
-  onView: () => void;
+  onView: (data: AttachmentData) => void;
   onDelete: () => void;
   onClose: () => void;
 }
@@ -26,7 +26,10 @@ export function AttachmentPanel({ annotation, anchor, onView, onDelete, onClose 
   const pending = useUploads().pending.has(attachmentId);
   const [localUrl, setLocalUrl] = useState<string | null>(null);
   const url = localUrl ?? `/api/attachments/${attachmentId}`;
-  const kind = previewKind(name, mime);
+  // Só para arquivos que o nome e o tipo não identificam: undefined = ainda conferindo.
+  const [detected, setDetected] = useState<string | null | undefined>(undefined);
+  const known = previewKind(name, mime);
+  const kind = known ?? (detected ? previewKind('', detected) : null);
   // SVG só aparece no visualizador, que o abre como imagem isolada.
   const preview = kind === 'image' && (!mime.startsWith('image/') || mime.includes('svg')) ? null : kind;
 
@@ -42,13 +45,29 @@ export function AttachmentPanel({ annotation, anchor, onView, onDelete, onClose 
     };
   }, [pending, attachmentId]);
 
+  useEffect(() => {
+    if (known) return;
+    let cancelled = false;
+    void (async () => {
+      const blob =
+        (await localFile(attachmentId)) ??
+        (await fetch(`/api/attachments/${attachmentId}`, { headers: { Range: 'bytes=0-4095' } }).then((r) => (r.ok ? r.blob() : null)));
+      return blob && sniffMime(new Uint8Array(await blob.slice(0, 4096).arrayBuffer()));
+    })()
+      .catch(() => null)
+      .then((found) => !cancelled && setDetected(found));
+    return () => {
+      cancelled = true;
+    };
+  }, [known, attachmentId]);
+
   useLayoutEffect(() => {
     const rect = ref.current!.getBoundingClientRect();
     const left = Math.max(8, Math.min(anchor.left + anchor.width / 2 - rect.width / 2, innerWidth - rect.width - 8));
     const below = anchor.bottom + 6;
     const top = below + rect.height > innerHeight - 8 ? Math.max(8, anchor.top - rect.height - 6) : below;
     setPosition({ left, top });
-  }, [anchor, localUrl]);
+  }, [anchor, localUrl, detected]);
 
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('a, button')?.focus();
@@ -83,10 +102,10 @@ export function AttachmentPanel({ annotation, anchor, onView, onDelete, onClose 
       {preview === 'image' && <img src={url} alt="" />}
       {preview === 'audio' && <audio src={url} controls preload="metadata" />}
       {preview === 'video' && <video src={url} controls preload="metadata" />}
-      {!kind && <small>Este tipo de arquivo não tem visualização no app.</small>}
+      {!kind && detected === null && <small>Este tipo de arquivo não tem visualização no app.</small>}
       <div className="attachment-actions">
         {kind && (
-          <button className="button primary" onClick={onView}>
+          <button className="button primary" onClick={() => onView(known ? annotation.data : { ...annotation.data, mime: detected! })}>
             <Eye size={18} /> Visualizar
           </button>
         )}
