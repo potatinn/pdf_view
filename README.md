@@ -190,6 +190,10 @@ O app instalado pelo Chrome aparece em **Compartilhar** (por exemplo, num PDF do
 
 Um app pequeno que só recebe PDFs: ao tocar num PDF, ele o envia ao servidor (para **Recebidos**, sem duplicar) e abre o documento no navegador, ou no app instalado. Sem conexão, guarda o arquivo e envia sozinho quando a conexão volta, avisando por notificação.
 
+### Baixar pronto
+
+**[Baixar o APK](https://github.com/potatinn/pdf_view/raw/main/apk/leitor-pdf.apk)** (`apk/leitor-pdf.apk`, Android 8 ou mais novo). É uma versão de depuração, compilada pelo GitHub Actions a partir deste código. Ela serve para usar, mas uma versão futura pode exigir desinstalar esta e parear de novo. Para ter atualizações que instalam por cima, gere o APK com a sua própria chave, como abaixo.
+
 ### Gerar o APK
 
 Na VM, dentro da pasta do projeto (o build roda num contêiner; não precisa instalar Java nem Android SDK):
@@ -205,8 +209,8 @@ Com o app rodando, o APK fica disponível no site: menu da conta → **App Andro
 
 ### Instalar e parear
 
-1. No celular, abra o site, entre e baixe o APK pelo menu da conta → **App Android**. Ao abrir o arquivo, o Android pede para permitir a instalação de apps desta origem.
-2. Ainda nesse menu, toque em **Parear novo aparelho**, dê um nome e toque em **Parear este celular**: o app abre já pareado. Outra opção é digitar no app o endereço do servidor e o código mostrado.
+1. No celular, baixe o APK pelo link acima ou, se você o gerou na VM, pelo site: menu da conta → **App Android**. Ao abrir o arquivo, o Android pede para permitir a instalação de apps desta origem.
+2. No site, abra o menu da conta → **App Android**, toque em **Parear novo aparelho**, dê um nome e toque em **Parear este celular**: o app abre já pareado. Outra opção é digitar no app o endereço do servidor e o código mostrado.
 3. Toque num PDF em qualquer lugar (gerenciador de arquivos, downloads, anexos de e-mail) → **Leitor PDF → Sempre**.
 
 Se outro app já for o padrão, o Android não pergunta: em Configurações → Apps → *app que abre PDFs hoje* → **Abrir por padrão → Limpar padrões**, e toque num PDF de novo. No Chrome do Android, se o PDF abrir dentro do navegador, use **⋮ → Abrir com**.

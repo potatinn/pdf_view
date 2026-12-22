@@ -16,6 +16,7 @@ android-chave/
 *.jks
 *.keystore
 *.apk
+!/apk/leitor-pdf.apk
 *.pem
 *.key
 *.crt
