@@ -13,7 +13,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AttachmentPanel } from './annotations/AttachmentPanel.tsx';
 import { clientToPdf, InputController } from './annotations/input.ts';
 import { AnnotationLayers, type PageGeometry } from './annotations/Layer.tsx';
@@ -29,6 +29,8 @@ import { goBack } from './router.ts';
 import { Thumbnails } from './Thumbnails.tsx';
 import { ask, Menu, toast } from './ui.tsx';
 import { initialViewerState, PdfView, type ViewerState } from './viewer.ts';
+
+const AttachmentViewer = lazy(() => import('./annotations/AttachmentViewer.tsx'));
 
 const ICON = 20;
 const isWide = () => matchMedia('(min-width: 800px)').matches;
@@ -49,6 +51,7 @@ export default function Reader({ id }: { id: string }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const attachPoint = useRef<{ page: number; x: number; y: number } | null>(null);
   const [panel, setPanel] = useState<{ annotation: AttachmentAnnotation; anchor: DOMRect } | null>(null);
+  const [viewing, setViewing] = useState<AttachmentAnnotation | null>(null);
   const uploads = useUploads();
 
   const back = () => goBack(doc?.folderId ? `/pasta/${doc.folderId}` : '/');
@@ -443,12 +446,21 @@ export default function Reader({ id }: { id: string }) {
           annotation={panel.annotation}
           anchor={panel.anchor}
           onClose={() => setPanel(null)}
+          onView={() => {
+            setViewing(panel.annotation);
+            setPanel(null);
+          }}
           onDelete={() => {
             store.remove(panel.annotation.id);
             setPanel(null);
             toast(`Anexo “${panel.annotation.data.name}” excluído.`, { action: { label: 'Desfazer', run: () => store.undo() } });
           }}
         />
+      )}
+      {viewing && (
+        <Suspense>
+          <AttachmentViewer data={viewing.data} onClose={() => setViewing(null)} />
+        </Suspense>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
-import { Download, ExternalLink, Paperclip, Trash2, X } from 'lucide-react';
+import { Download, Eye, Paperclip, Trash2, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AttachmentAnnotation } from './model.ts';
+import { previewKind } from './preview.ts';
 import { localFile, useUploads } from './uploads.ts';
 
 export function formatBytes(bytes: number): string {
@@ -12,19 +13,22 @@ export function formatBytes(bytes: number): string {
 interface Props {
   annotation: AttachmentAnnotation;
   anchor: DOMRect;
+  onView: () => void;
   onDelete: () => void;
   onClose: () => void;
 }
 
-/** Painel do clipe: mostra o arquivo e permite abrir, baixar ou excluir. */
-export function AttachmentPanel({ annotation, anchor, onDelete, onClose }: Props) {
+/** Painel do clipe: mostra uma prévia e permite visualizar, baixar ou excluir. */
+export function AttachmentPanel({ annotation, anchor, onView, onDelete, onClose }: Props) {
   const { attachmentId, name, size, mime } = annotation.data;
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{ left: number; top: number }>({ left: anchor.left, top: anchor.bottom + 6 });
   const pending = useUploads().pending.has(attachmentId);
   const [localUrl, setLocalUrl] = useState<string | null>(null);
   const url = localUrl ?? `/api/attachments/${attachmentId}`;
-  const preview = mime.startsWith('image/') && !mime.includes('svg') ? 'image' : mime.startsWith('audio/') ? 'audio' : mime.startsWith('video/') ? 'video' : null;
+  const kind = previewKind(name, mime);
+  // SVG só aparece no visualizador, que o abre como imagem isolada.
+  const preview = kind === 'image' && (!mime.startsWith('image/') || mime.includes('svg')) ? null : kind;
 
   // Enquanto o envio não termina, o arquivo vem do próprio aparelho.
   useEffect(() => {
@@ -79,11 +83,14 @@ export function AttachmentPanel({ annotation, anchor, onDelete, onClose }: Props
       {preview === 'image' && <img src={url} alt="" />}
       {preview === 'audio' && <audio src={url} controls preload="metadata" />}
       {preview === 'video' && <video src={url} controls preload="metadata" />}
+      {!kind && <small>Este tipo de arquivo não tem visualização no app.</small>}
       <div className="attachment-actions">
-        <a className="button primary" href={url} target="_blank" rel="noopener">
-          <ExternalLink size={18} /> Abrir
-        </a>
-        <a className="button" href={localUrl ?? `${url}?download`} download={name}>
+        {kind && (
+          <button className="button primary" onClick={onView}>
+            <Eye size={18} /> Visualizar
+          </button>
+        )}
+        <a className={kind ? 'button' : 'button primary'} href={localUrl ?? `${url}?download`} download={name}>
           <Download size={18} /> Baixar
         </a>
         <button className="button danger" onClick={onDelete}>

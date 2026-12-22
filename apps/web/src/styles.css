@@ -1167,6 +1167,212 @@ a.item:focus-visible {
   text-decoration: none;
 }
 
+/* ---------- Visualizador de anexos ---------- */
+
+dialog.viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--desk);
+}
+
+dialog.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.viewer > header h2 {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer > header a {
+  color: inherit;
+}
+
+.viewer-body {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  overflow: auto;
+}
+
+.viewer-message {
+  place-self: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.viewer-body > :is(audio, video) {
+  place-self: center;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.viewer-body > audio {
+  width: min(560px, calc(100% - 32px));
+}
+
+.viewer-body > iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+.viewer-image {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+
+.viewer-image img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: scale-down;
+}
+
+.viewer-image.full {
+  width: max-content;
+  min-width: 100%;
+  height: max-content;
+  min-height: 100%;
+  grid-template: auto / auto;
+  place-items: center;
+  cursor: zoom-out;
+}
+
+.viewer-image.full img {
+  width: auto;
+  height: auto;
+}
+
+.viewer-pdf {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 12px;
+  padding: 12px;
+}
+
+.viewer-pdf canvas {
+  background: #fff;
+}
+
+.viewer-sheet,
+.viewer-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+}
+
+.viewer-sheet nav {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 6px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.viewer-sheet nav button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.viewer-sheet nav button:hover {
+  background: var(--hover);
+}
+
+.viewer-sheet nav [aria-current] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.viewer-note {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.viewer-table {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.viewer-table table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9rem;
+}
+
+.viewer-table :is(td, th) {
+  max-width: 420px;
+  padding: 5px 10px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  vertical-align: top;
+}
+
+.viewer-table td {
+  min-width: 72px;
+}
+
+.viewer-table th {
+  position: sticky;
+  left: 0;
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 400;
+  text-align: right;
+}
+
+.viewer-text pre {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: 'Noto Sans Mono', monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 /* Celulares estreitos: as 7 ferramentas e desfazer/refazer cabem numa linha. */
 @media (max-width: 440px) {
   .tools-row:first-child {

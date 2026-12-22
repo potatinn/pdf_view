@@ -59,13 +59,13 @@ test('anexa uma imagem num ponto, abre, baixa, exclui e desfaz', async ({ signed
   await panel.getByRole('link', { name: 'Baixar' }).click();
   expect((await download).suggestedFilename()).toBe('Foto da obra.png');
 
-  // Só a aba aberta pela página (o Edge abre também a lista de downloads).
-  const popup = page.waitForEvent('popup');
-  await panel.getByRole('link', { name: 'Abrir' }).click();
-  const opened = await popup;
-  await opened.waitForURL(new RegExp(`/api/attachments/${data!.attachmentId}`));
-  await opened.close();
+  await panel.getByRole('button', { name: 'Visualizar' }).click();
+  const viewer = page.getByRole('dialog', { name: 'Visualização de Foto da obra.png' });
+  await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1);
+  await page.keyboard.press('Escape');
+  await expect(viewer).toHaveCount(0);
 
+  await pins(page).click();
   await panel.getByRole('button', { name: 'Excluir' }).click();
   await expect(pins(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Desfazer' }).first().click();
@@ -75,9 +75,9 @@ test('anexa uma imagem num ponto, abre, baixa, exclui e desfaz', async ({ signed
 });
 
 test('vários arquivos de qualquer tipo; arquivos perigosos só baixam', async ({ signedIn: page }) => {
-  await openDoc(page);
+  const id = await openDoc(page);
   await attachAt(page, 0.5, 0.2, [
-    { name: 'notas.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: Buffer.from('xlsx') },
+    { name: 'notas.zip', mimeType: 'application/zip', buffer: Buffer.from('zip') },
     { name: 'gravação.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from('mp3') },
     { name: 'pagina.html', mimeType: 'text/html', buffer: Buffer.from('<script>alert(1)</script>') },
   ]);
@@ -88,8 +88,16 @@ test('vários arquivos de qualquer tipo; arquivos perigosos só baixam', async (
   await expect(page.getByRole('dialog').locator('audio')).toBeAttached();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Anexo: pagina.html' }).click();
-  const href = await page.getByRole('dialog').getByRole('link', { name: 'Abrir' }).getAttribute('href');
-  const res = await page.request.get(new URL(href!, page.url()).href);
+  // O HTML aparece como texto, sem executar.
+  await page.getByRole('button', { name: 'Visualizar' }).click();
+  await expect(page.locator('.viewer pre')).toHaveText('<script>alert(1)</script>');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Anexo: notas.zip' }).click();
+  await expect(page.getByRole('dialog')).toContainText('não tem visualização');
+  await expect(page.getByRole('button', { name: 'Visualizar' })).toHaveCount(0);
+
+  const { data } = (await serverPins(page, id))[2]!;
+  const res = await page.request.get(new URL(`/api/attachments/${data.attachmentId}`, page.url()).href);
   expect(res.headers()['content-disposition']).toMatch(/^attachment/);
   expect(res.headers()['content-type']).toBe('application/octet-stream');
 });

@@ -65,8 +65,8 @@
 - [ ] Anexar de uma vez uma imagem, um PDF, uma planilha e um áudio
 - [ ] No celular, a escolha de arquivo oferece câmera, galeria e arquivos
 - [ ] Tocar no clipe abre o painel; imagem e áudio aparecem na prévia
-- [ ] **Abrir** mostra o arquivo numa nova aba; **Baixar** salva com o nome original
-- [ ] Uma planilha ou um HTML anexado é baixado, não aberto
+- [ ] **Visualizar** mostra em tela cheia, sem baixar: imagem, PDF, Word (`.docx`), Excel (`.xlsx`), CSV, texto, áudio e vídeo; **Baixar** salva com o nome original
+- [ ] Um `.zip` ou um `.doc` antigo só oferece **Baixar**
 - [ ] Mover o clipe com **Selecionar**; excluir e desfazer
 - [ ] No computador, arrastar um arquivo para a página cria o clipe no ponto solto
 - [ ] Offline: anexar mostra o ponto laranja e o arquivo abre no próprio aparelho; ao reconectar, o ponto some

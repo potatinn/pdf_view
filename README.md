@@ -123,10 +123,11 @@ Se dois aparelhos mudarem a mesma anotação, vale a última alteração que che
 
 Com a ferramenta **Anexo**, toque no ponto da página e escolha um ou mais arquivos de qualquer tipo. No computador, também dá para arrastar arquivos direto para a página. Cada anexo vira um clipe nesse ponto.
 
-- **Abrir o anexo:** toque no clipe. O painel mostra o nome e o tamanho, com prévia de imagens, áudios e vídeos, e tem os botões **Abrir**, **Baixar** e **Excluir**. Excluir pode ser desfeito.
+- **Abrir o anexo:** toque no clipe. O painel mostra o nome e o tamanho, com prévia de imagens, áudios e vídeos, e tem os botões **Visualizar**, **Baixar** e **Excluir**. Excluir pode ser desfeito.
+- **Visualizar sem baixar:** o arquivo abre em tela cheia dentro do app. Funciona com imagens (PNG, JPG, GIF, WebP, SVG…), PDF, Word (`.docx`), Excel (`.xlsx`), CSV, texto e código (`.txt`, `.md`, `.json`…), áudio e vídeo nos formatos que o navegador reproduz. Word e Excel aparecem de forma simplificada: o Excel mostra os valores, sem cores nem gráficos, e tabelas grandes mostram só as primeiras 1000 linhas. Os outros tipos, como `.doc`, `.xls` e PowerPoint, só podem ser baixados.
 - **Mover:** use **Selecionar** e arraste o clipe. Com ele selecionado, **Abrir anexo** aparece na barra.
-- **Sem conexão:** o arquivo fica guardado no aparelho, o clipe ganha um ponto laranja e o envio acontece quando a conexão volta. Enquanto isso, o arquivo já pode ser aberto nesse aparelho.
-- **Segurança:** imagens, áudios, vídeos, PDFs e texto simples abrem no navegador. Os outros tipos, como HTML e SVG, são sempre baixados, e nenhum anexo consegue executar código dentro do app.
+- **Sem conexão:** o arquivo fica guardado no aparelho, o clipe ganha um ponto laranja e o envio acontece quando a conexão volta. Enquanto isso, o arquivo já pode ser visualizado nesse aparelho.
+- **Segurança:** HTML aparece como texto, SVG como imagem e documentos do Word num quadro isolado, sem scripts. Nenhum anexo consegue executar código dentro do app.
 - **Armazenamento:** os arquivos ficam no servidor, no mesmo volume dos PDFs, e o limite de tamanho é o mesmo (`MAX_UPLOAD_MB`). O arquivo de um clipe excluído é apagado do servidor 30 dias depois, prazo que permite desfazer e sincronizar aparelhos que estavam offline. Excluir um PDF de vez apaga também os anexos dele.
 
 ## Exportar PDF
