@@ -22,7 +22,7 @@ sudo systemctl enable --now docker
 **Com Git (mais simples):**
 
 ```bash
-git clone ENDERECO-DESTE-REPOSITORIO ~/leitor-pdf && cd ~/leitor-pdf
+git clone https://github.com/potatinn/pdf_view.git ~/leitor-pdf && cd ~/leitor-pdf
 cp .env.example .env        # opcional: ajuste porta, limites e lixeira
 sudo docker compose up -d --build
 ```
