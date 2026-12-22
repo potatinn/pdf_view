@@ -3,6 +3,8 @@ import { expect, makePdf, sendPdf, test } from './fixtures.ts';
 test('abre a biblioteca e um PDF já aberto sem conexão com o servidor', async ({ signedIn: page, server }) => {
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller), { timeout: 15_000 }).toBe(true);
   await sendPdf(page, 'Viagem.pdf', await makePdf(2, { title: 'Offline' }));
+  // Recarregar antes do fim do envio cancelaria o envio.
+  await expect(page.getByRole('link', { name: /Viagem/ })).toBeVisible();
   // Recarrega para que todos os pedidos passem pelo service worker.
   await page.reload();
   await page.getByRole('link', { name: /Viagem/ }).click();

@@ -124,6 +124,8 @@ jobs:
           um="$(cat "$RUNNER_TEMP/id-um")"
           scripts/backup.sh
           copia="$(ls -1d backups/leitor-* | tail -n 1)"
+          # Só o que está na lixeira pode ser apagado de vez.
+          api -X PATCH -H 'Content-Type: application/json' -d '{"trashed":true}' "$URL/api/documents/$um" > /dev/null
           api -X DELETE "$URL/api/documents/$um" > /dev/null
           dois="$(envia "$RUNNER_TEMP/dois.pdf" dois)"
           echo SIM | scripts/restore.sh "$copia"
